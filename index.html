@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Series Tracker V2</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#0B0F17',
+                            800: '#111827',
+                            700: '#1F2937'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="tv" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-violet-400">Series Tracker</h1>
+                    <span class="text-xs text-slate-400 font-medium">V2 • Serverless</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="window.openAddModal()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/20 active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Añadir Serie</span>
+                </button>
+                <button onclick="window.openConfigModal()" class="p-2.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-all" title="Configurar Supabase">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <!-- Search and Filter Bar -->
+        <div class="mb-8 flex flex-col sm:flex-row gap-4 justify-between items-center">
+            <div class="relative w-full sm:w-96">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" placeholder="Buscar serie..." class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="hidden flex flex-col items-center justify-center py-24 text-slate-400">
+            <div class="w-10 h-10 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+            <p class="text-sm">Cargando series...</p>
+        </div>
+
+        <!-- Not Configured Banner -->
+        <div id="not-configured-state" class="hidden bg-slate-900 border border-indigo-500/30 rounded-2xl p-8 text-center max-w-lg mx-auto shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="database" class="w-7 h-7"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2">Conecta tu Supabase</h2>
+            <p class="text-slate-400 text-sm mb-6">Para empezar a usar Series Tracker, introduce la URL y Anon Key de tu proyecto de Supabase.</p>
+            <button onclick="window.openConfigModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl text-sm transition-all shadow-lg shadow-indigo-600/25">
+                Configurar Credenciales
+            </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-slate-900 flex items-center justify-center text-slate-500 mb-4 border border-slate-800">
+                <i data-lucide="film" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-300">No hay series registradas</h3>
+            <p class="text-slate-500 text-sm max-w-sm mt-1 mb-6">Añade tu primera serie para llevar el seguimiento de temporadas y capítulos.</p>
+            <button onclick="window.openAddModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-xl text-sm transition-all flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Añadir Primera Serie
+            </button>
+        </div>
+
+        <!-- Series Grid -->
+        <div id="series-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Dynamic Serie Cards will be injected here -->
+        </div>
+    </main>
+
+    <!-- Modal: Add / Edit Serie -->
+    <div id="serie-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-200">
+            <div class="flex items-center justify-between p-5 border-b border-slate-800">
+                <h3 id="modal-title" class="font-bold text-lg text-white">Añadir Serie</h3>
+                <button onclick="window.closeSerieModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="serie-form" class="p-5 space-y-4">
+                <input type="hidden" id="serie-id">
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Nombre de la Serie</label>
+                    <input type="text" id="serie-name" required placeholder="Ej: Breaking Bad" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Temporada</label>
+                        <input type="number" id="serie-season" min="1" value="1" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Capítulo Actual</label>
+                        <input type="number" id="serie-chapter" min="1" value="1" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                        URL Dinámica
+                        <span class="text-slate-500 font-normal normal-case">($season, $next_chapter)</span>
+                    </label>
+                    <input type="text" id="serie-url" required placeholder="https://sitio.com/watch?s=$season&e=$next_chapter" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                    <p class="text-xs text-slate-500 mt-1">Usa <code class="text-indigo-400">$season</code> y <code class="text-indigo-400">$next_chapter</code> como sustitutos.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">URL de la Portada / Imagen</label>
+                    <input type="url" id="serie-image" placeholder="https://... (opcional)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3">
+                    <button type="button" onclick="window.closeSerieModal()" class="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg shadow-indigo-600/20 transition-all">Guardar Serie</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Config Supabase -->
+    <div id="config-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between p-5 border-b border-slate-800">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="database" class="w-5 h-5 text-indigo-400"></i>
+                    <h3 class="font-bold text-lg text-white">Configuración Supabase</h3>
+                </div>
+                <button onclick="window.closeConfigModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="config-form" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Project URL</label>
+                    <input type="text" id="config-url" required placeholder="https://tu-proyecto.supabase.co" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Anon Public Key</label>
+                    <input type="password" id="config-key" required placeholder="eyJhbGciOiJIUzI1NiIsIn..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Tus credenciales se guardan localmente en tu navegador (<code class="text-indigo-400">localStorage</code>) para que nadie más tenga acceso a ellas.
+                </p>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="window.closeConfigModal()" class="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white rounded-xl">Cerrar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg shadow-indigo-600/20 transition-all">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Delete Confirmation -->
+    <div id="delete-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl p-6 text-center">
+            <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-lg font-bold text-white mb-1">¿Eliminar serie?</h4>
+            <p class="text-sm text-slate-400 mb-6">Esta acción no se puede deshacer. ¿Seguro que deseas eliminarla?</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="window.closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white rounded-xl">Cancelar</button>
+                <button id="confirm-delete-btn" class="px-5 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 rounded-xl shadow-lg shadow-rose-600/20 transition-all">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
