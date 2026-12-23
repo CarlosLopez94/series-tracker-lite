@@ -432,6 +432,7 @@ window.setViewMode = (mode) => {
     
     renderSeries();
 };
+function escapeHtml(str) {
     if (!str) return '';
     return str
         .replace(/&/g, "&amp;")
