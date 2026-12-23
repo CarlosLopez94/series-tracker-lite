@@ -1,15 +1,17 @@
 import { seriesService } from './services/seriesService.js';
-import { hasSupabaseConfig, saveSupabaseConfig } from './supabase.js';
+import { hasSupabaseConfig, saveSupabaseConfig, getSupabaseClient } from './supabase.js';
 
 let series = [];
 let filteredSeries = [];
 let currentEditingSerie = null;
+let isLoginMode = true;
 
 // DOM Elements
 const appContainer = document.getElementById('app-container');
 const configModal = document.getElementById('config-modal');
 const serieModal = document.getElementById('serie-modal');
 const deleteModal = document.getElementById('delete-modal');
+const authModal = document.getElementById('auth-modal');
 const seriesGrid = document.getElementById('series-grid');
 const searchInput = document.getElementById('search-input');
 const emptyState = document.getElementById('empty-state');
@@ -19,7 +21,31 @@ const notConfiguredState = document.getElementById('not-configured-state');
 document.addEventListener('DOMContentLoaded', () => {
     checkConfiguration();
     setupEventListeners();
+    initAuthListener();
 });
+
+function initAuthListener() {
+    const client = getSupabaseClient();
+    if (!client) return;
+    
+    client.auth.onAuthStateChange((event, session) => {
+        updateAuthUI(session);
+        if (session) loadSeries();
+        else {
+            series = [];
+            renderSeries();
+        }
+    });
+}
+
+function updateAuthUI(session) {
+    const authBtnText = document.getElementById('auth-btn-text');
+    if (session) {
+        authBtnText.textContent = 'Cerrar Sesión';
+    } else {
+        authBtnText.textContent = 'Iniciar Sesión';
+    }
+}
 
 function checkConfiguration() {
     if (!hasSupabaseConfig()) {
@@ -29,7 +55,12 @@ function checkConfiguration() {
     } else {
         configModal.classList.add('hidden');
         notConfiguredState.classList.add('hidden');
-        loadSeries();
+        // Only load if authenticated
+        const client = getSupabaseClient();
+        client.auth.getSession().then(({ data }) => {
+            if (data.session) loadSeries();
+            else seriesGrid.classList.remove('hidden');
+        });
     }
 }
 
@@ -125,8 +156,30 @@ function generateDynamicUrl(templateUrl, season, chapter) {
         .replaceAll('$next_chapter', chapter);
 }
 
-// Global Actions for Window
-window.updateSeason = async (id, delta) => {
+window.openAuthModal = () => {
+    const client = getSupabaseClient();
+    if (!client) {
+        showToast('Primero configura Supabase', 'error');
+        return;
+    }
+    
+    client.auth.getSession().then(({ data }) => {
+        if (data.session) {
+            client.auth.signOut();
+        } else {
+            authModal.classList.remove('hidden');
+        }
+    });
+};
+
+window.closeAuthModal = () => authModal.classList.add('hidden');
+
+window.toggleAuthMode = () => {
+    isLoginMode = !isLoginMode;
+    document.getElementById('auth-title').textContent = isLoginMode ? 'Iniciar Sesión' : 'Registrarse';
+    document.getElementById('auth-submit-btn').textContent = isLoginMode ? 'Iniciar Sesión' : 'Registrarse';
+    document.getElementById('toggle-auth-mode').textContent = isLoginMode ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia Sesión';
+};
     const serie = series.find(s => s.id == id);
     if (!serie) return;
     const newSeason = Math.max(1, serie.season + delta);
@@ -226,6 +279,28 @@ function setupEventListeners() {
         const query = e.target.value.toLowerCase();
         filteredSeries = series.filter(s => s.name.toLowerCase().includes(query));
         renderSeries();
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const client = getSupabaseClient();
+        const email = document.getElementById('auth-email').value;
+        const password = document.getElementById('auth-password').value;
+
+        try {
+            if (isLoginMode) {
+                const { error } = await client.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                showToast('Inicio de sesión exitoso', 'success');
+            } else {
+                const { error } = await client.auth.signUp({ email, password });
+                if (error) throw error;
+                showToast('Registro exitoso. Revisa tu correo.', 'success');
+            }
+            closeAuthModal();
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
     });
 
     document.getElementById('config-form').addEventListener('submit', (e) => {
