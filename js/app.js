@@ -180,6 +180,7 @@ window.toggleAuthMode = () => {
     document.getElementById('auth-submit-btn').textContent = isLoginMode ? 'Iniciar Sesión' : 'Registrarse';
     document.getElementById('toggle-auth-mode').textContent = isLoginMode ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia Sesión';
 };
+window.updateSeason = async (id, delta) => {
     const serie = series.find(s => s.id == id);
     if (!serie) return;
     const newSeason = Math.max(1, serie.season + delta);
