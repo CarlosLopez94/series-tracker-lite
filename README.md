@@ -1,4 +1,4 @@
-# Series Tracker V2 🚀
+# Series Tracker Lite 🚀
 
 Aplicación serverless de seguimiento de series con persistencia en **Supabase** y lista para desplegar de forma gratuita en **GitHub Pages**.
 
@@ -35,7 +35,7 @@ Al no requerir Node.js ni empaquetadores complejos, la app corre directamente en
 3. En **Project Settings > API**, copia tu **Project URL** y tu **Anon / Public Key**.
 
 ### 2. Subir a GitHub
-Sube este repositorio a tu cuenta de GitHub (por ejemplo, en un repositorio llamado `series-tracker-V2`).
+Sube este repositorio a tu cuenta de GitHub (por ejemplo, en un repositorio llamado `series-tracker-lite`).
 
 ### 3. Activar GitHub Pages
 1. En tu repositorio de GitHub, ve a **Settings > Pages**.

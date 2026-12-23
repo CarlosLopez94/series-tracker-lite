@@ -1,4 +1,4 @@
--- Supabase Database Schema for Series Tracker V2
+-- Supabase Database Schema for Series Tracker Lite
 -- Run this in your Supabase project SQL Editor
 
 create table if not exists series (
