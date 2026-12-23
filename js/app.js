@@ -102,6 +102,10 @@ function renderSeries() {
     seriesGrid.innerHTML = filteredSeries.map(serie => {
         const hasUrl = serie.url && serie.url.trim() !== '';
         const dynamicUrl = hasUrl ? generateDynamicUrl(serie.url, serie.season, serie.next_chapter) : '#';
+        const imageUrl = serie.image_url && serie.image_url.trim() !== '' 
+            ? serie.image_url 
+            : 'https://images.unsplash.com/photo-1594909122845-11baa439b7bf?q=80&w=600&auto=format&fit=crop';
+        
         const buttonClass = hasUrl 
             ? 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 cursor-pointer' 
             : 'bg-slate-700/50 text-slate-500 cursor-not-allowed';
