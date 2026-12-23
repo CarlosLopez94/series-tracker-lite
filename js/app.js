@@ -336,15 +336,17 @@ function setupEventListeners() {
 
         try {
             if (isLoginMode) {
-                const { error } = await client.auth.signInWithPassword({ email, password });
+                const { data, error } = await client.auth.signInWithPassword({ email, password });
                 if (error) throw error;
                 showToast('Inicio de sesión exitoso', 'success');
+                authModal.classList.add('hidden');
+                if (data.session) loadSeries();
             } else {
                 const { error } = await client.auth.signUp({ email, password });
                 if (error) throw error;
                 showToast('Registro exitoso. Revisa tu correo.', 'success');
+                closeAuthModal();
             }
-            closeAuthModal();
         } catch (error) {
             showToast(error.message, 'error');
         }
