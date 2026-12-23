@@ -86,10 +86,12 @@ function renderSeries() {
 
     emptyState.classList.add('hidden');
     seriesGrid.innerHTML = filteredSeries.map(serie => {
-        const dynamicUrl = generateDynamicUrl(serie.url, serie.season, serie.next_chapter);
-        const imageUrl = serie.image_url && serie.image_url.trim() !== '' 
-            ? serie.image_url 
-            : 'https://images.unsplash.com/photo-1594909122845-11baa439b7bf?q=80&w=600&auto=format&fit=crop';
+        const hasUrl = serie.url && serie.url.trim() !== '';
+        const dynamicUrl = hasUrl ? generateDynamicUrl(serie.url, serie.season, serie.next_chapter) : '#';
+        const buttonClass = hasUrl 
+            ? 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 cursor-pointer' 
+            : 'bg-slate-700/50 text-slate-500 cursor-not-allowed';
+        const linkAttributes = hasUrl ? `href="${dynamicUrl}" target="_blank" rel="noopener noreferrer"` : '';
 
         return `
             <div class="bg-slate-800/90 border border-slate-700/60 rounded-2xl overflow-hidden shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 flex flex-col group">
@@ -119,9 +121,9 @@ function renderSeries() {
                         <div class="bg-slate-900/60 border border-slate-700/40 rounded-xl p-3 flex flex-col items-center">
                             <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Temporada</span>
                             <div class="flex items-center gap-3">
-                                <button onclick="window.updateSeason(${serie.id}, -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold flex items-center justify-center transition-colors">-</button>
+                                <button onclick="window.updateSeason('${serie.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold flex items-center justify-center transition-colors">-</button>
                                 <span class="text-xl font-extrabold text-white w-6 text-center">${serie.season}</span>
-                                <button onclick="window.updateSeason(${serie.id}, 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold flex items-center justify-center transition-colors">+</button>
+                                <button onclick="window.updateSeason('${serie.id}', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold flex items-center justify-center transition-colors">+</button>
                             </div>
                         </div>
 
@@ -129,15 +131,15 @@ function renderSeries() {
                         <div class="bg-slate-900/60 border border-slate-700/40 rounded-xl p-3 flex flex-col items-center">
                             <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Capítulo</span>
                             <div class="flex items-center gap-3">
-                                <button onclick="window.updateChapter(${serie.id}, -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold flex items-center justify-center transition-colors">-</button>
+                                <button onclick="window.updateChapter('${serie.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold flex items-center justify-center transition-colors">-</button>
                                 <span class="text-xl font-extrabold text-white w-6 text-center">${serie.next_chapter}</span>
-                                <button onclick="window.updateChapter(${serie.id}, 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold flex items-center justify-center transition-colors">+</button>
+                                <button onclick="window.updateChapter('${serie.id}', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 font-bold flex items-center justify-center transition-colors">+</button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Dynamic Link Button -->
-                    <a href="${dynamicUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 transition-all transform active:scale-95">
+                    <a ${linkAttributes} class="w-full py-3 px-4 ${buttonClass} text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-lg transition-all transform active:scale-95">
                         <i data-lucide="play" class="w-4 h-4 fill-current"></i>
                         Ver S${serie.season} E${serie.next_chapter}
                     </a>
