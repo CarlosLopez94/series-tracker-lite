@@ -59,11 +59,8 @@
     <!-- Modal: Auth -->
     <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between p-5 border-b border-slate-800">
+            <div class="p-5 border-b border-slate-800 text-center">
                 <h3 id="auth-title" class="font-bold text-lg text-white">Iniciar Sesión</h3>
-                <button onclick="window.closeAuthModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
             </div>
             <form id="auth-form" class="p-5 space-y-4">
                 <div>
@@ -76,7 +73,7 @@
                 </div>
                 <button type="submit" id="auth-submit-btn" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-sm transition-all">Iniciar Sesión</button>
                 <p class="text-center text-xs text-slate-500 pt-2">
-                    <button type="button" onclick="window.toggleAuthMode()" id="toggle-auth-mode" class="text-indigo-400 hover:text-indigo-300">¿No tienes cuenta? Regístrate</button>
+                    Los usuarios solo se pueden añadir en la base de datos a mano
                 </p>
             </form>
         </div>

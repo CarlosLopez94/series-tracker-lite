@@ -217,15 +217,6 @@ window.openAuthModal = () => {
         }
     });
 };
-
-window.closeAuthModal = () => authModal.classList.add('hidden');
-
-window.toggleAuthMode = () => {
-    isLoginMode = !isLoginMode;
-    document.getElementById('auth-title').textContent = isLoginMode ? 'Iniciar Sesión' : 'Registrarse';
-    document.getElementById('auth-submit-btn').textContent = isLoginMode ? 'Iniciar Sesión' : 'Registrarse';
-    document.getElementById('toggle-auth-mode').textContent = isLoginMode ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia Sesión';
-};
 window.updateSeason = async (id, delta) => {
     const serie = series.find(s => s.id == id);
     if (!serie) return;
@@ -335,18 +326,11 @@ function setupEventListeners() {
         const password = document.getElementById('auth-password').value;
 
         try {
-            if (isLoginMode) {
-                const { data, error } = await client.auth.signInWithPassword({ email, password });
-                if (error) throw error;
-                showToast('Inicio de sesión exitoso', 'success');
-                authModal.classList.add('hidden');
-                if (data.session) loadSeries();
-            } else {
-                const { error } = await client.auth.signUp({ email, password });
-                if (error) throw error;
-                showToast('Registro exitoso. Revisa tu correo.', 'success');
-                closeAuthModal();
-            }
+            const { data, error } = await client.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            showToast('Inicio de sesión exitoso', 'success');
+            authModal.classList.add('hidden');
+            if (data.session) loadSeries();
         } catch (error) {
             showToast(error.message, 'error');
         }
