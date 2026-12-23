@@ -19,10 +19,24 @@ const notConfiguredState = document.getElementById('not-configured-state');
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
+    checkUrlParams();
     checkConfiguration();
     setupEventListeners();
     initAuthListener();
 });
+
+function checkUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const url = params.get('url');
+    const key = params.get('key');
+    
+    if (url && key) {
+        saveSupabaseConfig(url, key);
+        // Limpiamos la URL para que no queden las claves en la barra de direcciones
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showToast('Configuración cargada desde URL', 'success');
+    }
+}
 
 function initAuthListener() {
     const client = getSupabaseClient();
