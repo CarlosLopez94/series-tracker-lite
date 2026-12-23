@@ -360,16 +360,13 @@ function setupEventListeners() {
         try {
             if (id) {
                 serieData.id = id;
-                const updated = await seriesService.updateSerie(serieData);
-                const index = series.findIndex(s => s.id == id);
-                if (index !== -1) series[index] = updated;
+                await seriesService.updateSerie(serieData);
                 showToast('Serie actualizada con éxito', 'success');
             } else {
-                const created = await seriesService.addSerie(serieData);
-                series.push(created);
+                await seriesService.addSerie(serieData);
                 showToast('Serie añadida con éxito', 'success');
             }
-            filterAndRender();
+            await loadSeries();
             closeSerieModal();
         } catch (error) {
             showToast(error.message, 'error');
