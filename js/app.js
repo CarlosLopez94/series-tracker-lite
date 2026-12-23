@@ -5,6 +5,7 @@ let series = [];
 let filteredSeries = [];
 let currentEditingSerie = null;
 let isLoginMode = true;
+let viewMode = localStorage.getItem('view_mode') || 'grid'; // 'grid' or 'large'
 
 // DOM Elements
 const appContainer = document.getElementById('app-container');
@@ -23,6 +24,16 @@ document.addEventListener('DOMContentLoaded', () => {
     checkConfiguration();
     setupEventListeners();
     initAuthListener();
+    
+    // Set initial view mode button states
+    if (viewMode === 'large') {
+        const btnGrid = document.getElementById('btn-view-grid');
+        const btnLarge = document.getElementById('btn-view-large');
+        if (btnGrid && btnLarge) {
+            btnGrid.className = "p-2 rounded-lg text-slate-400 hover:text-white transition-all";
+            btnLarge.className = "p-2 rounded-lg text-indigo-400 bg-slate-800 transition-all";
+        }
+    }
 });
 
 function checkUrlParams() {
@@ -107,6 +118,13 @@ function renderSeries() {
     }
 
     emptyState.classList.add('hidden');
+
+    if (viewMode === 'large') {
+        seriesGrid.className = "flex flex-col items-center gap-6 max-w-2xl mx-auto";
+    } else {
+        seriesGrid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6";
+    }
+
     seriesGrid.innerHTML = filteredSeries.map(serie => {
         const hasUrl = serie.url && serie.url.trim() !== '';
         const dynamicUrl = hasUrl ? generateDynamicUrl(serie.url, serie.season, serie.next_chapter) : '#';
@@ -411,7 +429,23 @@ function showToast(message, type = 'success') {
     }, 3000);
 }
 
-function escapeHtml(str) {
+window.setViewMode = (mode) => {
+    viewMode = mode;
+    localStorage.setItem('view_mode', mode);
+    
+    const btnGrid = document.getElementById('btn-view-grid');
+    const btnLarge = document.getElementById('btn-view-large');
+    
+    if (mode === 'grid') {
+        btnGrid.className = "p-2 rounded-lg text-indigo-400 bg-slate-800 transition-all";
+        btnLarge.className = "p-2 rounded-lg text-slate-400 hover:text-white transition-all";
+    } else {
+        btnLarge.className = "p-2 rounded-lg text-indigo-400 bg-slate-800 transition-all";
+        btnGrid.className = "p-2 rounded-lg text-slate-400 hover:text-white transition-all";
+    }
+    
+    renderSeries();
+};
     if (!str) return '';
     return str
         .replace(/&/g, "&amp;")
