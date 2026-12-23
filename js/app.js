@@ -44,10 +44,14 @@ function initAuthListener() {
     
     client.auth.onAuthStateChange((event, session) => {
         updateAuthUI(session);
-        if (session) loadSeries();
-        else {
+        if (session) {
+            authModal.classList.add('hidden');
+            loadSeries();
+        } else {
+            authModal.classList.remove('hidden');
             series = [];
             renderSeries();
+            seriesGrid.classList.add('hidden');
         }
     });
 }
@@ -69,11 +73,15 @@ function checkConfiguration() {
     } else {
         configModal.classList.add('hidden');
         notConfiguredState.classList.add('hidden');
-        // Only load if authenticated
         const client = getSupabaseClient();
         client.auth.getSession().then(({ data }) => {
-            if (data.session) loadSeries();
-            else seriesGrid.classList.remove('hidden');
+            if (data.session) {
+                authModal.classList.add('hidden');
+                loadSeries();
+            } else {
+                authModal.classList.remove('hidden');
+                seriesGrid.classList.add('hidden');
+            }
         });
     }
 }
